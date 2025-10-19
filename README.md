@@ -84,7 +84,7 @@ If you need to extend the optimization beyond the provided cases, you must speci
         cfg_instance = ConfigBrain()
 ...
 ```
-Also modify the `generate_dictionary` function to support your pulse sequence, which must be added to the `src/sequence.py` file.
+Also, modify the `generate_dictionary` function to support your pulse sequence, which must be added to the `src/sequence.py` file.
 
 ## License
 This project is licensed under the [MIT License](LICENSE).
