@@ -1,6 +1,6 @@
 # Optimization of pulsed saturation transfer MR fingerprinting (ST MRF) acquisition using the Cramér-Rao bound and sequential quadratic programming
 
-This code can be used to optimize pulsed ST MRF sequence parameters using the CRB as a loss function. It applies a fully numerical approach without any analytical gradient calculations, both for optimization and for CRB computation. The manuscript was accepted for publication in Magnetic Resonance in Medicine and is also available at: https://doi.org/10.48550/arXiv.2504.03298
+This code can be used to optimize pulsed ST MRF sequence parameters using the CRB as a loss function. It applies a fully numerical approach without any analytical gradient calculations, both for optimization and for CRB computation. The manuscript was published in Magnetic Resonance in Medicine and is available at: https://onlinelibrary.wiley.com/doi/10.1002/mrm.70141
 
 ## Table of Contents
 
