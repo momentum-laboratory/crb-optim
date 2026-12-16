@@ -8,7 +8,8 @@ def crb_calc(dictionary: dict = None,
              sigma:float = 0.008,
              norm:bool = True,
              reg:float = 1e-3,
-             verbose:bool = True):
+             verbose:bool = True,
+             t1t2_known:bool = True):
     '''
     Function to calculate Cramer-Rao Lower Bound (CRB).
     It helps to estimate the quantification accuracy for a given MRF dictionary
@@ -18,6 +19,7 @@ def crb_calc(dictionary: dict = None,
     :param norm: to normalize CRB or not (sqrt(CRB(theta)) / theta) <- shows relative error
     :param reg: regularization coefficient to avoid singular matrix
     :param verbose: print CRB matrix and sensitivity
+    :param t1t2_known: T1/T2 keys ('t1*', 't2*') stay grid axes but are not estimated (FIM only for the rest)
     :return: CRB matrix size of (p,p) where p is number of differentiable parameters in dictionary
     '''
     assert dictionary is not None and signals is not None, 'dictionary and signals must be defined'
@@ -53,6 +55,15 @@ def crb_calc(dictionary: dict = None,
             diff_vars.append(k)
             num_points *= len(v)
 
+    # Fixed index of every grid point (C order over the varied keys), shared by all rows of J
+    stride, s = {}, 1
+    for k in reversed(diff_vars):
+        stride[k] = s
+        s *= len(unique_vals[k])
+    pos = {k: {val: i for i, val in enumerate(unique_vals[k])} for k in diff_vars}
+    if t1t2_known:
+        diff_vars = [k for k in diff_vars if not k.startswith(('t1', 't2'))]
+
     # Calculate Jacobian
     num_all = len(unique_vals.keys())
     num_dvars = len(diff_vars)
@@ -66,9 +77,9 @@ def crb_calc(dictionary: dict = None,
     for dvar_i, dvar in enumerate(diff_vars):
         d = copy(unique_vals)
         d.pop(dvar, None)
-        point = 0
 
         for v in product(*d.values()):
+            base = sum(pos[k][x] * stride[k] for k, x in zip(d.keys(), v) if k in stride)
             values0 = list(v)
             values1 = list(v)
             n_dvar = len(unique_vals[dvar])
@@ -93,9 +104,9 @@ def crb_calc(dictionary: dict = None,
                 y0 = f_dict[tuple(values0)]
                 y1 = f_dict[tuple(values1)]
 
+                point = base + i_dvar * stride[dvar]
                 J[dvar_i, point, :] = (y1 - y0) / (x1 - x0)
                 for_norm[dvar_i, point] = unique_vals[dvar][i_dvar]
-                point += 1
                 
     # if np.isnan(J).any():
         # print("WARNING: Some elements of J are not calculated.")
